@@ -24,3 +24,6 @@ htmlcov/
 *.proposal
 *.proposal.accepted
 *.proposal.accepted.*
+
+.builder-foundry/
+.builder-foundry-kit/

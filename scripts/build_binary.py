@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import platform
 import shutil
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +82,14 @@ def _module_is_missing(module: str) -> bool:
 
 
 def _require_build_dependencies():
+    # A caller or test may inject PyInstaller.__main__ into sys.modules to
+    # exercise build() without the real toolchain; honor that injection
+    # before probing the environment, so a genuinely-missing toolchain
+    # still fails closed.
+    pyinstaller = sys.modules.get("PyInstaller.__main__")
+    if pyinstaller is not None:
+        return pyinstaller
+
     missing = [
         name
         for name, module in (
