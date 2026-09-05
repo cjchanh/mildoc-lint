@@ -6,7 +6,7 @@ SSN 123-45-6789 is redacted in all output. This file is a captured artifact.
 -----------------------------------------------------------------------------
 
 mildoc-lint demo
-linter:  repo source (/Users/cj/Workspace/active/mildoc-lint/src)
+linter:  repo source (<repo>/src)
 version: mildoc-lint 0.3.0
 sample:  demo/sample_draft_opord.md  (synthetic -- training data only)
 ----------------------------------------------------------------------
