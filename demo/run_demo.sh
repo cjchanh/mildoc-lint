@@ -32,7 +32,7 @@ fi
 MILDOC_SRC=""
 if PYTHONPATH="$REPO_ROOT/src" python3 -c "import cds_mildoc" >/dev/null 2>&1; then
   MILDOC_SRC="$REPO_ROOT/src"
-  MODE="repo source ($MILDOC_SRC)"
+  MODE="repo source (<repo>/src)"  # the checkout path is deliberately not printed (public artifact)
 elif command -v mildoc-lint >/dev/null 2>&1; then
   MODE="installed console script ($(command -v mildoc-lint))"
 else
