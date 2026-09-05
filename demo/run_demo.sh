@@ -34,7 +34,7 @@ if PYTHONPATH="$REPO_ROOT/src" python3 -c "import cds_mildoc" >/dev/null 2>&1; t
   MILDOC_SRC="$REPO_ROOT/src"
   MODE="repo source (<repo>/src)"  # the checkout path is deliberately not printed (public artifact)
 elif command -v mildoc-lint >/dev/null 2>&1; then
-  MODE="installed console script ($(command -v mildoc-lint))"
+  MODE="installed console script (mildoc-lint on PATH)"  # the install path is deliberately not printed (public artifact)
 else
   echo "demo: could not find cds_mildoc on PYTHONPATH or 'mildoc-lint' on PATH." >&2
   echo "      run from a mildoc-lint checkout, or: pipx install mildoc-lint" >&2
