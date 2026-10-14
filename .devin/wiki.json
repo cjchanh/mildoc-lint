@@ -1,0 +1,73 @@
+{
+  "repo_notes": [
+    {
+      "content": "mildoc-lint is an Apache-2.0 local-first document-assurance linter for defense-adjacent administrative, CUI, O-SMEAC, naval-correspondence (SECNAV M-5216.5), and NAMP/CSEC readiness records — deterministic structural checks that catch failures before a document leaves the machine. Core invariants: zero network calls, zero telemetry, zero model calls (air-gap safe); synthetic examples only — the repo ships no real unit data, names, markings, PII, or CUI; every built-in rule cites a public DoD/USMC/Navy/NIST reference in its rule-pack record (source.title + url + retrieved_at_utc) as testimony, not certification; findings are fail-closed severities (INFO advisory, WARN, ERROR/blocker). Hard scope boundary (INTENT.md, docs/PUBLIC_BOUNDARY.md, docs/CLAIMS_MAP.md): it does not generate tactical plans, does not determine classification or whether content is actually CUI, does not certify CMMC/RMF/NIST/DoD compliance, does not replace official review (OOMA, NALCOMIS, DECKPLATE), and is not affiliated with DoD/USN/USMC/NAVAIR.",
+      "author": "Devin"
+    },
+    {
+      "content": "Layout: src/cds_mildoc/ is the package — cli.py (lint / new / namp check / rules / archivist subcommands), engine.py (PROFILE_ALIASES: all, default, mildoc, maildoc, cui, pii, osmeac, orders, naval, namp, csec), models.py (Document, Finding, LintResult, Severity), parsers.py (load_document, iter_paths), reporters.py (text/json/sarif 2.1.0 output + --fail-on exit codes), templates.py (document skeletons for `new`), references.py, packs.py (RulePackCatalog loading YAML metadata), rules/ (cui.py, pii.py, osmeac.py, naval.py, namp.py, util.py — detection logic), rule_packs/ (cui/pii/osmeac/naval/namp .yaml — auditable metadata: rule_id, severity, profile, source, testimony, fail_closed), archivist/ (db.py, hashing.py, receipts.py, runner.py — local provenance receipt ledger: ingest → lint → receipt, plus a fail-closed `archivist gate`). eval/ is the precision/recall harness: corpus/ ~30 labeled synthetic docs, labels.json (mildoc-eval/v1 expected rule_ids), score.py (--gate threshold), generate.py, results.json. tests/ has 7 pytest modules incl. test_eval_precision and test_no_overclaim. docs/ has 20+ guides (QUICKSTART, INSTALL, INTEGRATIONS, RULE_PACKS, SOURCES, CLAIMS_MAP, PUBLIC_BOUNDARY, CUI/OSMEAC Compliance Guides, Archivist-Receipts, EVALUATION, PACKAGING, RELEASE_*). packaging/pyinstaller + scripts/ (build_binary, checksum_artifacts, package_release_artifacts) + constraints/release.txt + Dockerfile + Makefile cover release; .pre-commit-hooks.yaml makes the linter consumable as a pre-commit hook.",
+      "author": "Devin"
+    },
+    {
+      "content": "Vocabulary: 'profile' = a named rule-pack selection (mildoc = all five packs; maildoc = cui+pii+naval; orders = osmeac+cui+pii); 'rule pack' = the YAML metadata layer attached to findings while rules/*.py owns detection; 'testimony' = the one-line authority statement each rule record carries; 'severity' = INFO (advisory, unscored) / WARN / ERROR (blocker); '--fail-on' = exit-code gate for CI; 'SARIF' = the code-scanning output format; 'O-SMEAC' = the five-paragraph order format (Orientation, Situation, Mission, Execution, Admin/Logistics... Command and Signal); 'NAMP/CSEC' = naval aviation maintenance / COMSEC readiness records; 'Archivist ledger' = the optional local SQLite provenance log in src/cds_mildoc/archivist/. First-class docs: README.md, INTENT.md, THREAT_MODEL.md, docs/PUBLIC_BOUNDARY.md, docs/CLAIMS_MAP.md, docs/RULE_PACKS.md, docs/SOURCES.md.",
+      "author": "Devin"
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "What mildoc-lint is: a deterministic local-first linter for CUI, O-SMEAC, naval, and NAMP/CSEC documents — the who-it's-for table, the five document domains, and the zero-network/synthetic-only stance. Ground in README.md and INTENT.md.",
+      "parent": null
+    },
+    {
+      "title": "Getting Started",
+      "purpose": "Install (pipx, source venv, optional [pdf] extra), core commands (lint --profile/--format/--fail-on, new opord|warnord|fragord|cui-designation-block, namp check, rules, archivist subcommands), pre-commit hook usage via .pre-commit-hooks.yaml, and the QUICKSTART/INSTALL docs.",
+      "parent": "Overview"
+    },
+    {
+      "title": "Scope, Boundary, and Threat Model",
+      "purpose": "The non-claims: not a plan generator, not a classification or CUI-determination tool, not compliance certification, not a replacement for official review; synthetic-only corpus; source citations as testimony not certification; air-gap threat model. Sources: INTENT.md, THREAT_MODEL.md, docs/PUBLIC_BOUNDARY.md, docs/CLAIMS_MAP.md.",
+      "parent": "Overview"
+    },
+    {
+      "title": "Linter Engine and Profiles",
+      "purpose": "engine.py: expand_profile + PROFILE_ALIASES (mildoc/all/default/maildoc/cui/pii/osmeac/orders/naval/namp/csec and comma-composition), lint_document flow; models.py (Document/Finding/LintResult/Severity); parsers.py document loading; reporters.py output formats (text, json, SARIF 2.1.0) and --fail-on semantics.",
+      "parent": null
+    },
+    {
+      "title": "Rule Packs and Rules",
+      "purpose": "The two-layer design: rules/*.py detection logic (cui.py banner/DI/portion checks incl. legacy FOUO markings, pii.py SSN/EDIPI patterns, osmeac.py five-paragraph + FRAGORD base-order rules, naval.py label-order/subject checks, namp.py discrepancy/readiness record shape) vs rule_packs/*.yaml metadata (rule_id, severity, profile, source citation, testimony, fail_closed) loaded via packs.py; docs/RULE_PACKS.md record schema and docs/SOURCES.md authority list.",
+      "parent": null
+    },
+    {
+      "title": "CLI Surface",
+      "purpose": "cli.py subcommands in depth: lint (paths, --profile, --format, --out, --fail-on), new skeleton generator, namp check convenience, rules (public rule authorities), and the archivist subcommands (init, ingest, lint, status, gate, diff).",
+      "parent": null
+    },
+    {
+      "title": "Archivist Receipt Ledger",
+      "purpose": "src/cds_mildoc/archivist/: runner.py orchestration (ingest → lint → receipt), db.py SQLite schema, hashing.py content/pack/source hashes, receipts.py receipt format, the fail-closed `archivist gate` for gating on receipt + findings, and docs/Archivist-Receipts.md.",
+      "parent": null
+    },
+    {
+      "title": "Evaluation Harness",
+      "purpose": "eval/: the labeled corpus (~30 synthetic docs across good/bad/precision categories), labels.json ground truth (mildoc-eval/v1, expected ERROR/WARN rule_ids, INFO unscored), score.py precision/recall reporting with --gate threshold, generate.py corpus generation, and results.json baselines — plus test_eval_precision.py wiring.",
+      "parent": null
+    },
+    {
+      "title": "Packaging and Release",
+      "purpose": "Distribution surfaces: pyproject.toml + MANIFEST.in, packaging/pyinstaller binary build, scripts/build_binary.py, checksum_artifacts.py, package_release_artifacts.py, constraints/release.txt pinning, Dockerfile, Makefile targets, .github/workflows/build-artifacts.yml, and docs/PACKAGING.md + docs/RELEASE_ARTIFACTS.md + docs/RELEASE_CHECKLIST.md.",
+      "parent": null
+    },
+    {
+      "title": "Testing and CI",
+      "purpose": ".github/workflows/ci.yml (ruff, mypy, pytest, then a live SARIF lint of examples/ uploaded as an artifact) and the tests/ suite: test_linter, test_cli_entrypoints, test_archivist, test_eval_precision, test_doc_integrity, test_no_overclaim, test_packaging_scripts — note the no-overclaim and doc-integrity guards as behavioral contracts.",
+      "parent": null
+    },
+    {
+      "title": "Design Documents",
+      "purpose": "INTENT.md, THREAT_MODEL.md, SECURITY.md, ROADMAP.md, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, docs/QUICKSTART.md, docs/INSTALL.md, docs/INTEGRATIONS.md, docs/OPEN_CORE.md, docs/EVALUATION.md, docs/NAMP-CSEC-Notes.md, docs/CUI-Compliance-Guide.md, docs/OSMEAC-Compliance-Guide.md, docs/CLAIMS_MAP.md, docs/PUBLIC_BOUNDARY.md, docs/SOURCES.md.",
+      "parent": null
+    }
+  ]
+}
