@@ -40,6 +40,16 @@ jobs:
           proj = data.get("project", {})
           name = proj.get("name", "")
           ver = proj.get("version", "")
+          if not ver and "version" in proj.get("dynamic", []):
+              attr = data.get("tool", {}).get("setuptools", {}).get("dynamic", {}).get("version", {}).get("attr", "")
+              if attr:
+                  mod = attr.rsplit(".", 1)[0].replace(".", "/")
+                  for cand in (pathlib.Path(f"src/{mod}/__init__.py"), pathlib.Path(f"src/{mod}.py"), pathlib.Path(f"{mod}/__init__.py"), pathlib.Path(f"{mod}.py")):
+                      if cand.is_file():
+                          mv = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", cand.read_text(encoding="utf-8"))
+                          if mv:
+                              ver = mv.group(1)
+                              break
           if not name or not ver:
               print("BLOCK: pyproject.toml missing project.name or project.version", file=sys.stderr)
               sys.exit(1)
